@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Usuarios - Admin Panel</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="/css/estilos.css">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+</head>
+<body>
+    <div class="bg"></div>
+    
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary shadow-sm">
+        <div class="container">
+            <a class="navbar-brand fw-bold" href="/dashboard">
+                <i class="bi bi-people-fill me-2"></i>Admin Panel
+            </a>
+            <div class="navbar-nav ms-auto">
+                <a class="nav-link" href="/dashboard"><i class="bi bi-house-door"></i> Dashboard</a>
+                <a class="nav-link active" href="/mostrar"><i class="bi bi-list-ul"></i> Usuarios (<%= users.length %>)</a>
+                <a class="nav-link" href="/logout"><i class="bi bi-box-arrow-right"></i> Logout</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container my-5">
+        <div class="row justify-content-center">
+            <div class="col-lg-10">
+                <div class="card shadow-lg border-0">
+                    <div class="card-header bg-gradient-primary text-white">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <h3 class="mb-0"><i class="bi bi-people me-2"></i>Lista de Usuarios</h3>
+                            <span class="badge bg-light text-dark fs-6"><%= users.length %> usuario<%= users.length !== 1 ? 's' : '' %></span>
+                        </div>
+                    </div>
+                    <div class="card-body p-0">
+                        <!-- Search -->
+                        <div class="p-4 border-bottom">
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="bi bi-search"></i></span>
+                                <input type="text" id="searchInput" class="form-control" placeholder="Buscar por nombre o correo...">
+                            </div>
+                        </div>
+                        
+                        <% if (users.length === 0) { %>
+                        <div class="text-center py-5">
+                            <i class="bi bi-people display-1 text-muted mb-3"></i>
+                            <h4 class="text-muted">No hay usuarios registrados</h4>
+                            <p class="text-muted">Registra el primer usuario desde <a href="/registro">Registro</a></p>
+                        </div>
+                        <% } else { %>
+                        <div class="table-responsive">
+                            <table class="table table-hover mb-0" id="usersTable">
+                                <thead class="table-dark">
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Nombre</th>
+                                        <th>Correo</th>
+                                        <th>Registrado</th>
+                                        <th>Acciones</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <% users.forEach(user => { %>
+                                    <tr data-nombre="<%= user.nombre %>" data-correo="<%= user.correo %>">
+                                        <td><span class="badge bg-secondary"><%= user.id %></span></td>
+                                        <td>
+                                            <div class="d-flex align-items-center">
+                                                <div class="avatar rounded-circle bg-primary text-white d-flex align-items-center justify-content-center me-3" style="width: 40px; height: 40px;">
+                                                    <%= user.nombre.charAt(0).toUpperCase() %>
+                                                </div>
+                                                <div>
+                                                    <strong><%= user.nombre %></strong>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td><small class="text-muted"><%= user.correo %></small></td>
+                                        <td><small class="text-muted">ID <%= user.id %></small></td>
+                                        <td>
+                                            <div class="btn-group" role="group">
+                                                <a href="/editar/<%= user.id %>" class="btn btn-outline-primary btn-sm" title="Editar">
+                                                    <i class="bi bi-pencil"></i>
+                                                </a>
+                                                <form action="/eliminar/<%= user.id %>" method="POST" style="display: inline;" class="delete-form" data-nombre="<%= user.nombre %>">
+                                                    <button type="submit" class="btn btn-outline-danger btn-sm" title="Eliminar">
+                                                        <i class="bi bi-trash"></i>
+                                                    </button>
+                                                </form>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    <% }); %>
+                                </tbody>
+                            </table>
+                        </div>
+                        <% } %>
+                    </div>
+                    <div class="card-footer bg-light text-center py-3">
+                        <small class="text-muted">Página generada con <%= users.length %> registros</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Search filter
+        document.getElementById('searchInput')?.addEventListener('input', function() {
+            const filter = this.value.toLowerCase();
+            const rows = document.querySelectorAll('#usersTable tbody tr');
+            rows.forEach(row => {
+                const nombre = row.dataset.nombre.toLowerCase();
+                const correo = row.dataset.correo.toLowerCase();
+                row.style.display = (nombre.includes(filter) || correo.includes(filter)) ? '' : 'none';
+            });
+        });
+
+        // Confirm delete
+        document.querySelectorAll('.delete-form').forEach(form => {
+            form.addEventListener('submit', function(e) {
+                if (!confirm(`¿Eliminar usuario "${this.dataset.nombre}"?`)) {
+                    e.preventDefault();
+                }
+            });
+        });
+    </script>
+</body>
+</html>
